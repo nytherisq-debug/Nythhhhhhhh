@@ -18,19 +18,25 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
+      # Error ဖြစ်နေတဲ့ Flutter Version ကို 3.50.2 လို့ ပြောင်းထားပါတယ်
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.19.0'
+          flutter-version: '3.50.2' 
           channel: 'stable'
           cache: true
 
+      # Dependencies တွေ သေချာဆွဲအောင် လုပ်ခြင်း
       - name: Install dependencies
         run: flutter pub get
 
+      # APK ဆောက်ခြင်း (Memory မလုံလောက်ရင် ကျသွားတတ်လို့ Configuration ထည့်ထားတယ်)
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --no-tree-shake-icons
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dorg.gradle.daemon=false -Dkotlin.compiler.execution.strategy=in-process"
 
+      # APK ကို သိမ်းဆည်းခြင်း
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
